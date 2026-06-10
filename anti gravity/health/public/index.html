@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Dynamic Authentication Check: Redirects to login immediately if session is missing -->
+    <script>
+        if (!sessionStorage.getItem('mediguide_session')) {
+            window.location.href = 'login.html';
+        }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediGuide Bangalore — AI Health Companion & Medicine Prices</title>
+    <meta name="description" content="AI-powered intelligent health companion for Bangalore, featuring symptom checker, medicine price comparison, nearby hospitals and pharmacies.">
+    <!-- Google Fonts: Outfit (headings) & Inter (body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Leaflet.js CSS for Map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <link rel="icon" type="image/png" href="assets/logo.png">
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Premium background glowing gradients -->
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+
+    <div class="app-container">
+        <!-- Prominent Safety Disclaimer in Header -->
+        <div class="safety-banner" id="safety-banner">
+            <span class="warning-badge" data-en="Disclaimer" data-kn="ಹಕ್ಕುತ್ಯಾಗ">Disclaimer</span>
+            <p class="warning-text" data-en="MediGuide is not a substitute for professional medical advice. Consult a licensed doctor." data-kn="ಮೆಡಿಕೈಡ್ ವೃತ್ತಿಪರ ವೈದ್ಯಕೀಯ ಸಲಹೆಗೆ ಪರ್ಯಾಯವಲ್ಲ. ಪರವಾನಗಿ ಪಡೆದ ವೈದ್ಯರನ್ನು ಸಂಪರ್ಕಿಸಿ.">
+                MediGuide is not a substitute for professional medical advice. Consult a licensed doctor.
+            </p>
+        </div>
+
+        <!-- Header -->
+        <header class="main-header">
+            <div class="header-brand">
+                <!-- Integrating your uploaded brand sign as main brand logo element -->
+                <div class="brand-logo-container-custom">
+                    <img src="assets/logo.png" alt="MediGuide Logo" class="brand-logo-img-custom">
+                </div>
+                <div class="brand-text">
+                    <h1>MediGuide</h1>
+                    <span class="sub-brand" data-en="Bangalore Health Companion" data-kn="ಬೆಂಗಳೂರು ಹೆಲ್ತ್ ಕಂಪ್ಯಾನಿಯನ್">Bangalore Health Companion</span>
+                </div>
+            </div>
+            
+            <div class="header-actions">
+                <!-- User Profile Label display -->
+                <div class="header-user-badge" id="header-user-display" style="display:none; align-items:center; gap:6px; background-color:rgba(30,58,95,0.06); padding:6px 12px; border-radius:12px; margin-right:8px;">
+                    <i data-lucide="user" style="width:14px; height:14px; color:var(--color-navy);"></i>
+                    <span id="user-display-name" style="font-size:0.8rem; font-weight:700; color:var(--color-navy-dark);">User</span>
+                </div>
+                <!-- Language Toggle Button -->
+                <button class="lang-toggle-btn" id="lang-toggle" aria-label="Toggle Language">
+                    <span class="lang-text active" id="lang-en">English</span>
+                    <span class="lang-divider">|</span>
+                    <span class="lang-text" id="lang-kn">ಕನ್ನಡ</span>
+                </button>
+                <!-- Secure Log Out Button -->
+                <button class="lang-toggle-btn no-print" id="btn-logout" aria-label="Log Out" style="color:var(--color-red); margin-left: 8px;">
+                    <i data-lucide="log-out" style="width:14px; height:14px;"></i>
+                    <span data-en="Logout" data-kn="ನಿರ್ಗಮಿಸಿ">Logout</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Navigation Bar -->
+        <nav class="main-nav">
+            <ul class="nav-list">
+                <li class="nav-item">
+                    <button class="nav-link active" data-tab="symptoms" id="tab-symptoms">
+                        <i data-lucide="message-square-heart"></i>
+                        <span data-en="Symptom Checker" data-kn="ಲಕ್ಷಣ ಪರೀಕ್ಷಕ">Symptom Checker</span>
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" data-tab="medicines" id="tab-medicines">
+                        <i data-lucide="pill"></i>
+                        <span data-en="Medicine Prices" data-kn="ಔಷಧಿ ಬೆಲೆಗಳು">Medicine Prices</span>
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" data-tab="hospitals" id="tab-hospitals">
+                        <i data-lucide="hospital"></i>
+                        <span data-en="Nearby Hospitals" data-kn="ಹತ್ತಿರದ ಆಸ್ಪತ್ರೆಗಳು">Nearby Hospitals</span>
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" data-tab="pharmacies" id="tab-pharmacies">
+                        <i data-lucide="store"></i>
+                        <span data-en="Nearby Pharmacies" data-kn="ಹತ್ತಿರದ ಫಾರ್ಮಸಿಗಳು">Nearby Pharmacies</span>
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" data-tab="profile" id="tab-profile">
+                        <i data-lucide="user"></i>
+                        <span data-en="My Profile" data-kn="ನನ್ನ ಪ್ರೊಫೈಲ್">My Profile</span>
+                    </button>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Main Active Page Viewport -->
+        <main class="main-content" id="app-viewport">
+            <!-- Dynamic components inject here -->
+            <div class="loading-state">
+                <div class="spinner"></div>
+                <p data-en="Initializing MediGuide..." data-kn="ಮೆಡಿಕೈಡ್ ಪ್ರಾರಂಭಿಸಲಾಗುತ್ತಿದೆ...">Initializing MediGuide...</p>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="main-footer">
+            <div class="footer-left">
+                <p>&copy; 2026 MediGuide Bangalore. <span data-en="Made for Bengaluru" data-kn="ಬೆಂಗಳೂರಿಗಾಗಿ ತಯಾರಿಸಲಾಗಿದೆ">Made for Bengaluru</span> ❤️</p>
+            </div>
+            <div class="footer-right">
+                <span class="location-tag">
+                    <i data-lucide="map-pin"></i>
+                    Bengaluru, KA, India
+                </span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Leaflet JS for Maps -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    
+    <!-- Application Scripts -->
+    <script type="module" src="app.js"></script>
+</body>
+</html>
